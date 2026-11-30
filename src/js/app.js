@@ -55,8 +55,9 @@ console.log(__DB_CONNECTION__);
 console.log(__DB_HOST__);
 console.log(__DB_PORT__);
 console.log(__DB_DATABASE__);
-console.log(__DB_USERNAME__);
-console.log(__DB_PASSWORD__);
+// Never log the credentials: anything used here ends up in the public bundle (public/build).
+// console.log(__DB_USERNAME__);
+// console.log(__DB_PASSWORD__);
 console.log(__DB_CHARSET__);
 console.log(__DB_COLLATION__);
 console.log(__DB_PREFIX__);

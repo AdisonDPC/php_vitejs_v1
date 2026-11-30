@@ -1,0 +1,31 @@
+{
+  "favicon/vite.svg": {
+    "file": "assets/img/asset-vite-DcBtz0py.svg",
+    "src": "favicon/vite.svg"
+  },
+  "image/dynamic/javascript.svg": {
+    "file": "assets/img/asset-javascript-rUa6gnWw.svg",
+    "src": "image/dynamic/javascript.svg"
+  },
+  "image/dynamic/vite.svg": {
+    "file": "assets/img/asset-vite-DcBtz0py.svg",
+    "src": "favicon/vite.svg"
+  },
+  "image/static/php.svg": {
+    "file": "assets/img/asset-php-DM66OBj7.svg",
+    "src": "image/static/php.svg"
+  },
+  "js/app.js": {
+    "file": "assets/js/entry-app-BLbv74iL.js",
+    "name": "app",
+    "src": "js/app.js",
+    "isEntry": true,
+    "css": [
+      "assets/css/asset-app-C5_AH4uN.css"
+    ],
+    "assets": [
+      "assets/img/asset-javascript-rUa6gnWw.svg",
+      "assets/img/asset-vite-DcBtz0py.svg"
+    ]
+  }
+}

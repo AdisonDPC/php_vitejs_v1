@@ -10,9 +10,12 @@ try {
     
     $dEnv -> required('APP_ENV') -> notEmpty();
     $dEnv -> required([ 'APP_NAME', 'APP_DEBUG' ]);
-    $dEnv -> required('TEMPLATE_PROVIDER') -> 
-        allowedValues([ 'twig', 'php-view' ]);
-    
+
+    // TEMPLATE_PROVIDER (twig / php-view) belongs to the Slim projects: this project has no
+    // template engine and no such variable, so requiring it broke every page.
+    // $dEnv -> required('TEMPLATE_PROVIDER') ->
+    //     allowedValues([ 'twig', 'php-view' ]);
+
 } 
 catch (Dotenv\Exception\InvalidPathException $ipe) {
 

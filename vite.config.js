@@ -4,17 +4,34 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 import liveReload from 'vite-plugin-live-reload';
 
 import path from 'path';
+import fs from 'fs';
+
+// vite-plugin-static-copy fails the whole build when a source folder is missing (for example
+// template folders that are not in the repository): copy only the targets that exist.
+const funcExistingTargets = (aTargets, strRoot) => aTargets.filter((objTarget) => {
+    const bExists = fs.existsSync(path.resolve(strRoot, objTarget.src));
+
+    if (!bExists) console.warn(`[vite-plugin-static-copy] Skipped, source not found: ${objTarget.src}`);
+
+    return bExists;
+});
 
 // COMMAND
 //      BUILD 
-//          DEV: npm run build -- --mode development
-//          PROD: npm run build -- --mode production
+//          DEV: npm run build -- --mode dev
+//          PROD: npm run build -- --mode prod
 //      SERVE:
 //          npm run dev -- --host 0.0.0.0
+//      NOTES (npm 12):
+//          Run inside the Docker_NGiNX_PHP_V1 PHP container (Node 26).
+//          The "--" is required: npm 12 stops with EUNKNOWNCONFIG on flags it does not know;
+//          everything after "--" goes to Vite.
+//          --mode picks the env file: dev -> .env.dev, prod -> .env.prod. There is no
+//          .env.development / .env.production, so any other mode only loads .env.
+//          "npm run build" is vite build --mode prod (a second --mode wins over it);
+//          "npm run dev" is vite --mode dev.
 
 export default defineConfig(({ command, mode }) => {
-
-    let iAssetFile = 0, iChunkFile = 0, iEntryFile = 0;
 
     // Load env file based on `mode` in the current working directory.
     // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
@@ -87,33 +104,38 @@ export default defineConfig(({ command, mode }) => {
 
                 ]),
                 viteStaticCopy({
-                    structured: false,
-                    targets: [
+                    targets: funcExistingTargets([
                         {
                             src: 'template/libs',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/js',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/css',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/fonts',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/images',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/data',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         }
-                    ]
+                    ], path.resolve(import.meta.dirname, 'src'))
                 }),
             ],
             build: {
@@ -121,49 +143,39 @@ export default defineConfig(({ command, mode }) => {
                 assetsInlineLimit: 0,
                 outDir: path.resolve(import.meta.dirname, 'public/' + objEnv.VITE_OUTDIR),
                 emptyOutDir: true,
-                rollupOptions: {
+                rolldownOptions: {
                     input: path.resolve(import.meta.dirname, 'src/' + objEnv.VITE_ENTRY),
                     output: {
                         assetFileNames: (mixAssetInfo) => {
 
                             // To configure the asset filenames (For media files and stylesheets).
         
-                            // console.log('assetFileNames', iAssetFile, mixAssetInfo);
+                            // console.log('assetFileNames', mixAssetInfo);
         
-                            iAssetFile++;
         
                             if (/\.(css|scss)$/.test(mixAssetInfo.name))
-                                return 'assets/css/asset-[name]-' + iAssetFile + '-[hash][extname]';
-                            return 'assets/img/asset-[name]-' + iAssetFile + '-[hash][extname]';
+                                return 'assets/css/asset-[name]-[hash][extname]';
+                            return 'assets/img/asset-[name]-[hash][extname]';
                         },
                         chunkFileNames: (mixFileInfo) => {
 
                             // To configure the vendor chunk filenames.
         
-                            // console.log('chunkFileNames', iChunkFile, mixFileInfo);
+                            // console.log('chunkFileNames', mixFileInfo);
         
-                            iChunkFile++;
         
-                            return 'assets/js/chunk-[name]-' + iChunkFile + '-[hash].js';
+                            return 'assets/js/chunk-[name]-[hash].js';
                         },
                         entryFileNames: (mixFileInfo) => {
 
                             // to configure the index.js filename (For project files).
         
-                            // console.log('entryFileNames', iEntryFile, mixFileInfo);
+                            // console.log('entryFileNames', mixFileInfo);
         
-                            iEntryFile++;
         
-                            return 'assets/js/entry-[name]-' + iEntryFile + '-[hash].js';
+                            return 'assets/js/entry-[name]-[hash].js';
                         }
                     },
-                }
-            },
-            css: {
-                preprocessorOptions: {
-                    scss: {
-                        api: 'modern'
-                    }
                 }
             },
             resolve: {

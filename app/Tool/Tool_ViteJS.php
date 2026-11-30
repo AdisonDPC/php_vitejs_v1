@@ -64,7 +64,7 @@ class Tool_ViteJS {
 
     public function mtdGetHost () { return $this -> strHost; }
     public function mtdGetPort () { return $this -> iPort; }
-    public function mtdGetEntry () { return $this -> strEntry; }
+    public function mtdGetEntry () { return $this -> aEntries; }
     public function mtdGetOutDir () { return $this -> strOutDir; }
     public function mtdGetBaseURL () { return $this -> strBaseURL; }
     public function mtdGetBasePATH () { return $this -> strBasePATH; }
@@ -105,7 +105,9 @@ class Tool_ViteJS {
     public function mtdSetEnvironment ($strEnvironment = null) { $this -> strEnvironment = $strEnvironment ?? self::VITE_ENVIRONMENT; }
     public function mtdSetServerIsRunning ($bServerIsRunning = null) { $this -> bServerIsRunning = $bServerIsRunning ?? self::VITE_SERVER_IS_RUNNING; }
 
-    public function mtdSetProperties ($strHost = null, $iPort = null, $mixEntries = null, $strOutDir = null, $strBaseURL = null, $strBasePATH = null, $bServerIsRunning = null) {
+    // Same parameter order as the constructor ($strEnvironment was used but never received).
+
+    public function mtdSetProperties ($strHost = null, $iPort = null, $mixEntries = null, $strOutDir = null, $strBaseURL = null, $strBasePATH = null, $strEnvironment = null, $bServerIsRunning = null) {
 
         $this -> strHost = $strHost ?? self::VITE_HOST;
         $this -> iPort = $iPort ?? self::VITE_PORT;
@@ -148,12 +150,12 @@ class Tool_ViteJS {
     // it will fallback to load the production files from manifest
     // so you still navigate your site as you intended.
 
-    protected function mtdEntryExists () {
+    protected function mtdEntryExists ($strEntry) {
 
-        if (isset($this -> bServerIsRunning)) 
+        if (isset($this -> bServerIsRunning))
             return $this -> bServerIsRunning;
-        
-        $hHandle = curl_init($this -> mtdHost() . '/' . $this -> strEntry);
+
+        $hHandle = curl_init($this -> mtdHost() . '/' . $strEntry);
         
         curl_setopt($hHandle, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($hHandle, CURLOPT_NOBODY, true);
@@ -182,9 +184,29 @@ class Tool_ViteJS {
 
     }
 
+    // Checks whether a TCP port accepts connections (for example the Vite dev server inside the
+    // same container), without waiting more than the given timeout.
+
+    public static function mtdPortIsOpen ($strHost, $iPort, $fTimeout = 0.2) {
+
+        $hSocket = @fsockopen($strHost, (int) $iPort, $iErrorCode, $strErrorMessage, $fTimeout);
+
+        if (!$hSocket) return false;
+
+        fclose($hSocket);
+
+        return true;
+
+    }
+
+    // Vite >= 5 writes the manifest in <outDir>/.vite/manifest.json. Without a build there is no
+    // manifest: return an empty one instead of a PHP warning.
+
     public function mtdManifest () {
 
-        $mixContent = file_get_contents($this -> strBasePATH . '/' . $this -> strOutDir  . '/.vite/manifest.json');
+        $strPATH = $this -> strBasePATH . '/' . $this -> strOutDir  . '/.vite/manifest.json';
+
+        $mixContent = is_file($strPATH) ? file_get_contents($strPATH) : false;
 
         return $mixContent ? json_decode($mixContent, true) : [];
 
@@ -203,6 +225,15 @@ class Tool_ViteJS {
         $strPATH = $this -> mtdAsset($strEntry);
 
         return $strPATH ? $this -> strBaseURL . '/' . $this -> strOutDir . '/' . $strPATH : '';
+
+    }
+
+    // URL of a source file (relative to src/): served by Vite while it is running, otherwise
+    // the compiled file of the manifest.
+
+    public function mtdAssetSource ($strEntry) {
+
+        return $this -> mtdIsRunning() ? $this -> mtdHost() . '/' . $strEntry : $this -> mtdAssetURL($strEntry);
 
     }
 
@@ -314,17 +345,18 @@ class Tool_ViteJS {
 
         $strOut = '';
 
-        $strPATH = $this -> mtdJSPATH();
+        // mtdJSPATH() returns one path per entry.
 
-        if (file_exists($strPATH)) {
-            $mixContent = file_get_contents($strPATH);
+        foreach ($this -> mtdJSPATH() as $strPATH)
+            if ($strPATH && file_exists($strPATH)) {
+                $mixContent = file_get_contents($strPATH);
 
-            // Don't output if empty.
-            // Empty scripts may have a line break.
+                // Don't output if empty.
+                // Empty scripts may have a line break.
 
-            if ($mixContent && $mixContent !== "\n")
-                $strOut .= '<script>' . $mixContent . '</script>';
-        }
+                if ($mixContent && $mixContent !== "\n")
+                    $strOut .= '<script>' . $mixContent . '</script>';
+            }
 
         return $strOut;
 
