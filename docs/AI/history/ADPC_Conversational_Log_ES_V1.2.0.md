@@ -195,6 +195,16 @@ Sesión multiproyecto iniciada desde el workspace de VS Code de `I_Offertator_V1
 
 **Para el usuario (urgente):** cambiar esa contraseña en el servidor y en la base de datos (está publicada) y actualizarla con `bash Shell/Unix/Init.Shell-Env.sh --password`. Pendiente 5.7 de `Docker/AI`.
 
+### 14. Limpieza del historial de GitHub
+
+**Petición del usuario:** limpiar el historial de `php_vitejs_v1` para quitar la fuga sin eliminar el repositorio; desinstalar `git-filter-repo` al acabar.
+
+**Cambios:** sobre un clon aparte, `git filter-repo --replace-text` sustituye la contraseña y el usuario reales del servidor por `***REMOVED***` en los 25 commits (mensajes y fechas iguales; nuevos identificadores, `e886804` → `958eb81`). `git push --force` a `master` con confirmación del usuario. La carpeta local se sincronizó (`git reset --hard origin/master`, sin cambios pendientes) y se limpiaron sus objetos antiguos. El archivo temporal con la contraseña se borró al momento; `git-filter-repo` se desinstaló.
+
+**Comprobación:** clon nuevo de GitHub y carpeta local sin la contraseña ni el usuario del servidor en ningún objeto (comprobado sin mostrarla).
+
+**Para el usuario:** cambiar la contraseña igualmente; cualquier otra copia del repo debe volver a clonarse; opcional, pedir a GitHub Support la purga de la caché de los commits antiguos.
+
 - No se hizo ningún commit.
 
 ---
