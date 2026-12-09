@@ -48,4 +48,4 @@ The `Shell/Unix` scripts no longer have the password or the users (`USER_ROOT`, 
 - **Credentials (GitHub repository):** the tracked `.env*` files only hold the local test database credentials, and the `Shell/Unix` scripts have no user names or password written in them (`~/.adpc/shell.env`, see "Shell script variables"). Never commit real credentials here. `src/js/app.js` no longer logs `__DB_USERNAME__` / `__DB_PASSWORD__` and `public/index.php` no longer dumps `$_ENV` with Kint.
 - **Vite build:** static-copy targets whose source folder is missing are skipped with a console warning (`funcExistingTargets` in `vite.config.js`), and output file names no longer carry a build-order counter (`asset-[name]-[hash]`), so two builds of the same code produce the same files.
 - **License:** MIT (`LICENSE`), now also declared in `composer.json` (`"license": "MIT"`), so `composer validate` no longer warns about it.
-- **Change log:** see `docs/AI/history/ADPC_Conversational_Log_{EN,ES}_V1.2.0.md`.
+- **Change log:** see `docs/AI/history/ADPC_Conversational_Log_{EN,ES}_V1.3.0.md`.

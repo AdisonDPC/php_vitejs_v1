@@ -11,8 +11,8 @@
     },
     "devDependencies": {
         "postcss": "^8.5.34",
-        "sass": "^1.108.2",
-        "vite": "^8.4.0"
+        "sass": "^1.109.0",
+        "vite": "^8.4.2"
     },
     "dependencies": {
         "vite-plugin-live-reload": "^4.0.0",
